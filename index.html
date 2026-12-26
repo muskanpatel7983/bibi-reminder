@@ -361,25 +361,25 @@
 
   <div class="app-card">
     <div class="top-btns">
-      <button class="saver-btn" id="saverBtn" onclick="toggleBatterySaver()">🔋 Battery Saver: OFF</button>
-      <button class="saver-btn" id="langBtn" onclick="toggleVoiceLang()">🗣️ Voice: हिंदी</button>
+      <button type="button" class="saver-btn" id="saverBtn" onclick="toggleBatterySaver()">🔋 Battery Saver: OFF</button>
+      <button type="button" class="saver-btn" id="langBtn" onclick="toggleVoiceLang()">🗣️ Voice: हिंदी</button>
     </div>
 
     <div class="theme-row">
-      <button class="theme-dot" style="background: linear-gradient(135deg, #ffd6de, #e2d1ff);" title="Simple 3D Hearts" onclick="setTheme('simple')"></button>
-      <button class="theme-dot" style="background: linear-gradient(135deg, #ffd1dc, #f3d6ff);" title="Pink Hearts" onclick="setTheme('pink')"></button>
-      <button class="theme-dot" style="background: linear-gradient(135deg, #d4fcf9, #e8f8ff);" title="Mint Grid" onclick="setTheme('mint')"></button>
-      <button class="theme-dot" style="background: linear-gradient(135deg, #ffecd2, #ffd8c2);" title="Peach Dots" onclick="setTheme('peach')"></button>
-      <button class="theme-dot" style="background: linear-gradient(135deg, #e9d8fd, #ffe4f3);" title="Lavender Bubbles" onclick="setTheme('lavender')"></button>
+      <button type="button" class="theme-dot" style="background: linear-gradient(135deg, #ffd6de, #e2d1ff);" title="Simple 3D Hearts" onclick="setTheme('simple')"></button>
+      <button type="button" class="theme-dot" style="background: linear-gradient(135deg, #ffd1dc, #f3d6ff);" title="Pink Hearts" onclick="setTheme('pink')"></button>
+      <button type="button" class="theme-dot" style="background: linear-gradient(135deg, #d4fcf9, #e8f8ff);" title="Mint Grid" onclick="setTheme('mint')"></button>
+      <button type="button" class="theme-dot" style="background: linear-gradient(135deg, #ffecd2, #ffd8c2);" title="Peach Dots" onclick="setTheme('peach')"></button>
+      <button type="button" class="theme-dot" style="background: linear-gradient(135deg, #e9d8fd, #ffe4f3);" title="Lavender Bubbles" onclick="setTheme('lavender')"></button>
     </div>
 
     <div class="char-row">
-      <button class="char-btn" id="char-bibi" title="Bibi Avatar" onclick="setCharacter('bibi')">👩</button>
-      <button class="char-btn" id="char-cat" title="Cute Kitty" onclick="setCharacter('cat')">🐱</button>
-      <button class="char-btn" id="char-panda" title="Cute Panda" onclick="setCharacter('panda')">🐼</button>
-      <button class="char-btn" id="char-bunny" title="Cute Bunny" onclick="setCharacter('bunny')">🐰</button>
-      <button class="char-btn" id="char-teddy" title="Cute Teddy" onclick="setCharacter('teddy')">🧸</button>
-      <button class="char-btn" id="char-custom" title="Apni Photo Lagao" onclick="document.getElementById('customPhotoInput').click()">📷</button>
+      <button type="button" class="char-btn" id="char-bibi" title="Bibi Avatar" onclick="setCharacter('bibi')">👩</button>
+      <button type="button" class="char-btn" id="char-cat" title="Cute Kitty" onclick="setCharacter('cat')">🐱</button>
+      <button type="button" class="char-btn" id="char-panda" title="Cute Panda" onclick="setCharacter('panda')">🐼</button>
+      <button type="button" class="char-btn" id="char-bunny" title="Cute Bunny" onclick="setCharacter('bunny')">🐰</button>
+      <button type="button" class="char-btn" id="char-teddy" title="Cute Teddy" onclick="setCharacter('teddy')">🧸</button>
+      <button type="button" class="char-btn" id="char-custom" title="Apni Photo Lagao" onclick="document.getElementById('customPhotoInput').click()">📷</button>
       <input type="file" id="customPhotoInput" accept="image/*" style="display:none" onchange="uploadCustomPhoto(event)" />
     </div>
 
@@ -387,9 +387,9 @@
     <p><span class="emoji">✨</span>“I'll keep track of my important tasks here.” ! <span class="emoji">📝</span></p>
 
     <input type="text" id="taskInput" placeholder="🌸 which work yaad rakhna hai? ✨" />
-    <input type="datetime-local" />
+    <input type="datetime-local" id="timeInput" />
     <input type="text" id="userNameInput" placeholder="💖 Apna naam likho (e.g. Bibi)" oninput="saveUserName()" />
-    <button class="add-btn" onclick="addReminder()"><span class="emoji">🎀</span> Reminder Save Karo <span class="emoji">⏰</span></button>
+    <button type="button" class="add-btn" onclick="addReminder()"><span class="emoji">🎀</span> Reminder Save Karo <span class="emoji">⏰</span></button>
 
     <ul id="reminderList"></ul>
   </div>
@@ -402,20 +402,26 @@
     const nameInput = document.getElementById('userNameInput');
     const titleName = document.getElementById('titleName');
 
+    // Battery saver variable pehle declare kiya gaya hai
+    let saverOn = false;
+
     // Voice Language setting (Default: Hindi 'hi')
     let voiceLang = localStorage.getItem('bibiVoiceLang') || 'hi';
     const langBtn = document.getElementById('langBtn');
+
     function updateLangBtn() {
       if (langBtn) {
         langBtn.innerText = voiceLang === 'hi' ? '🗣️ Voice: हिंदी' : '🗣️ Voice: English';
       }
     }
+
     function toggleVoiceLang() {
       voiceLang = voiceLang === 'hi' ? 'en' : 'hi';
       localStorage.setItem('bibiVoiceLang', voiceLang);
       updateLangBtn();
       unlockAndSpeak(voiceLang === 'hi' ? 'अब मैं हिंदी में बोलूंगी!' : 'Now I will speak in English!');
     }
+
     updateLangBtn();
 
     function updateTitleAndName() {
@@ -461,14 +467,14 @@
       list.innerHTML = '';
       saved.forEach((item, index) => {
         let li = document.createElement('li');
-        li.innerHTML = '<span>🌸 <b>' + item.text + '</b><br><small>🕒 ' + (item.time ? item.time.replace('T', ' ') : 'Time set nahi hai') + '</small></span> <button onclick="deleteReminder(' + index + ')">❌</button>';
+        li.innerHTML = '<span>🌸 <b>' + item.text + '</b><br><small>🕒 ' + (item.time ? item.time.replace('T', ' ') : 'Time set nahi hai') + '</small></span> <button type="button" onclick="deleteReminder(' + index + ')">❌</button>';
         list.appendChild(li);
       });
     }
 
     function addReminder() {
       let taskInput = document.getElementById('taskInput');
-      let timeInput = document.querySelector('input[type="datetime-local"]');
+      let timeInput = document.getElementById('timeInput');
 
       if (!taskInput || taskInput.value.trim() === '') {
         alert('Pehle koi kaam toh likho ' + userName + '! 🥺');
@@ -532,7 +538,6 @@
     }
     setInterval(createFlower, 500);
 
-    let saverOn = false;
     function toggleBatterySaver() {
       saverOn = !saverOn;
       document.body.classList.toggle('battery-saver', saverOn);
@@ -541,10 +546,10 @@
       const currentChar = localStorage.getItem('bibiChar') || 'bibi';
       if (saverOn) {
         if (vid) vid.pause();
-        btn.innerText = '🔋 Battery Saver: ON';
+        if (btn) btn.innerText = '🔋 Battery Saver: ON';
       } else {
         if (vid && currentChar === 'bibi') vid.play();
-        btn.innerText = '🔋 Battery Saver: OFF';
+        if (btn) btn.innerText = '🔋 Battery Saver: OFF';
       }
     }
 
@@ -718,3 +723,51 @@
     };
 
     function uploadCustomPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem('bibiCustomPhoto', e.target.result);
+        setCharacter('custom');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setCharacter(name) {
+      const vid = document.getElementById('bibiVideo');
+      const wrap = document.getElementById('stickerWrap');
+      const customImg = document.getElementById('customPhoto');
+      document.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('char-' + name);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      vid.pause();
+      vid.style.display = 'none';
+      wrap.style.display = 'none';
+      customImg.style.display = 'none';
+
+      if (name === 'bibi') {
+        vid.style.display = 'block';
+        if (!saverOn) vid.play();
+      } else if (name === 'custom') {
+        const savedPhoto = localStorage.getItem('bibiCustomPhoto');
+        if (savedPhoto) {
+          customImg.src = savedPhoto;
+          customImg.style.display = 'block';
+        } else {
+          document.getElementById('customPhotoInput').click();
+          return;
+        }
+      } else {
+        wrap.innerHTML = kawaiiStickers[name] || kawaiiStickers.cat;
+        wrap.style.display = 'block';
+      }
+      localStorage.setItem('bibiChar', name);
+    }
+
+    const savedChar = localStorage.getItem('bibiChar') || 'bibi';
+    setCharacter(savedChar);
+  </script>
+
+</body>
+</html>
