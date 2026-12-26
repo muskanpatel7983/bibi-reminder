@@ -179,15 +179,22 @@
       z-index: 10;
     }
 
-    .saver-btn {
+    .top-btns {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
-      padding: 8px 16px;
+    }
+
+    .saver-btn {
+      padding: 8px 14px;
       border: 2px solid #fff;
       border-radius: 20px;
       background: rgba(255, 255, 255, 0.9);
       color: #5b2d7a;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 3px 0 #d5b8ff;
@@ -353,7 +360,10 @@
   </div>
 
   <div class="app-card">
-    <button class="saver-btn" id="saverBtn" onclick="toggleBatterySaver()">🔋 Battery Saver: OFF</button>
+    <div class="top-btns">
+      <button class="saver-btn" id="saverBtn" onclick="toggleBatterySaver()">🔋 Battery Saver: OFF</button>
+      <button class="saver-btn" id="langBtn" onclick="toggleVoiceLang()">🗣️ Voice: हिंदी</button>
+    </div>
 
     <div class="theme-row">
       <button class="theme-dot" style="background: linear-gradient(135deg, #ffd6de, #e2d1ff);" title="Simple 3D Hearts" onclick="setTheme('simple')"></button>
@@ -392,6 +402,22 @@
     const nameInput = document.getElementById('userNameInput');
     const titleName = document.getElementById('titleName');
 
+    // Voice Language setting (Default: Hindi 'hi')
+    let voiceLang = localStorage.getItem('bibiVoiceLang') || 'hi';
+    const langBtn = document.getElementById('langBtn');
+    function updateLangBtn() {
+      if (langBtn) {
+        langBtn.innerText = voiceLang === 'hi' ? '🗣️ Voice: हिंदी' : '🗣️ Voice: English';
+      }
+    }
+    function toggleVoiceLang() {
+      voiceLang = voiceLang === 'hi' ? 'en' : 'hi';
+      localStorage.setItem('bibiVoiceLang', voiceLang);
+      updateLangBtn();
+      unlockAndSpeak(voiceLang === 'hi' ? 'अब मैं हिंदी में बोलूंगी!' : 'Now I will speak in English!');
+    }
+    updateLangBtn();
+
     function updateTitleAndName() {
       const display = userName.charAt(0).toUpperCase() + userName.slice(1);
       if (titleName) titleName.innerText = display;
@@ -415,9 +441,15 @@
       window.speechSynthesis.cancel();
       const msg = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices();
-      const hindiVoice = voices.find(v => v.lang.includes('hi')) || voices.find(v => v.lang.includes('en-IN')) || voices[0];
-      if (hindiVoice) msg.voice = hindiVoice;
-      msg.lang = hindiVoice ? hindiVoice.lang : 'en-IN';
+      let selectedVoice;
+      if (voiceLang === 'hi') {
+        selectedVoice = voices.find(v => v.lang.includes('hi')) || voices.find(v => v.lang.includes('en-IN')) || voices[0];
+        msg.lang = selectedVoice ? selectedVoice.lang : 'hi-IN';
+      } else {
+        selectedVoice = voices.find(v => v.lang.includes('en-IN')) || voices.find(v => v.lang.includes('en')) || voices[0];
+        msg.lang = selectedVoice ? selectedVoice.lang : 'en-US';
+      }
+      if (selectedVoice) msg.voice = selectedVoice;
       msg.pitch = 1.2;
       msg.rate = 0.95;
       msg.volume = 1;
@@ -443,7 +475,10 @@
         return;
       }
 
-      unlockAndSpeak('Saved! ' + taskInput.value);
+      const saveMsg = voiceLang === 'hi'
+        ? 'सेव हो गया! ' + taskInput.value.trim()
+        : 'Saved! ' + taskInput.value.trim();
+      unlockAndSpeak(saveMsg);
 
       saved.push({ text: taskInput.value.trim(), time: timeInput.value, alerted: false });
       localStorage.setItem('bibiReminders', JSON.stringify(saved));
@@ -468,9 +503,14 @@
           if (now >= reminderTime) {
             item.alerted = true;
             localStorage.setItem('bibiReminders', JSON.stringify(saved));
-            unlockAndSpeak("I'm reminding you " + userName + "! " + item.text);
+            const remindMsg = voiceLang === 'hi'
+              ? 'मैं आपको याद दिला रही हूँ ' + userName + '! ' + item.text
+              : "I'm reminding you " + userName + "! " + item.text;
+            unlockAndSpeak(remindMsg);
             setTimeout(() => {
-              alert("⏰ I'm reminding you " + userName + "!\n💖 " + item.text);
+              alert(voiceLang === 'hi'
+                ? '⏰ मैं आपको याद दिला रही हूँ ' + userName + '!\n💖 ' + item.text
+                : "⏰ I'm reminding you " + userName + "!\n💖 " + item.text);
             }, 2500);
           }
         }
@@ -678,51 +718,3 @@
     };
 
     function uploadCustomPhoto(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        localStorage.setItem('bibiCustomPhoto', e.target.result);
-        setCharacter('custom');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function setCharacter(name) {
-      const vid = document.getElementById('bibiVideo');
-      const wrap = document.getElementById('stickerWrap');
-      const customImg = document.getElementById('customPhoto');
-      document.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
-      const activeBtn = document.getElementById('char-' + name);
-      if (activeBtn) activeBtn.classList.add('active');
-
-      vid.pause();
-      vid.style.display = 'none';
-      wrap.style.display = 'none';
-      customImg.style.display = 'none';
-
-      if (name === 'bibi') {
-        vid.style.display = 'block';
-        if (!saverOn) vid.play();
-      } else if (name === 'custom') {
-        const savedPhoto = localStorage.getItem('bibiCustomPhoto');
-        if (savedPhoto) {
-          customImg.src = savedPhoto;
-          customImg.style.display = 'block';
-        } else {
-          document.getElementById('customPhotoInput').click();
-          return;
-        }
-      } else {
-        wrap.innerHTML = kawaiiStickers[name] || kawaiiStickers.cat;
-        wrap.style.display = 'block';
-      }
-      localStorage.setItem('bibiChar', name);
-    }
-
-    const savedChar = localStorage.getItem('bibiChar') || 'bibi';
-    setCharacter(savedChar);
-  </script>
-
-</body>
-</html>
