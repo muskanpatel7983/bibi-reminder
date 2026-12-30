@@ -402,6 +402,11 @@
     <input type="datetime-local" id="timeInput" />
     <input type="text" id="userNameInput" placeholder="💖 Apna naam likho (e.g. Bibi)" oninput="saveUserName()" />
     <button type="button" class="add-btn" onclick="addReminder()"><span class="emoji">🎀</span> Reminder Save Karo <span class="emoji">⏰</span></button>
+    <div style="display: flex; gap: 10px; justify-content: center; margin: 12px 0;">
+  <button type="button" class="saver-btn" onclick="exportReminders()">📤 Export Backup</button>
+  <button type="button" class="saver-btn" onclick="document.getElementById('importFile').click()">📥 Import Backup</button>
+  <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importReminders(event)" />
+</div>
 
     <ul id="reminderList"></ul>
   </div>
@@ -409,7 +414,37 @@
   <script>
     let list = document.getElementById('reminderList');
     let saved = JSON.parse(localStorage.getItem('bibiReminders')) || [];
+function exportReminders() {
+  const data = JSON.stringify(saved, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bibi-reminders-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
+function importReminders(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        localStorage.setItem('bibiReminders', JSON.stringify(imported));
+        alert('Reminders wapas aa gaye! Page refresh ho raha hai.');
+        location.reload();
+      } else {
+        alert('Galat file! Sirf backup .json file chuno.');
+      }
+    } catch (err) {
+      alert('File read karne mein error aaya.');
+    }
+  };
+  reader.readAsText(file);
+}
     let userName = localStorage.getItem('bibiUserName') || 'Bibi';
     const nameInput = document.getElementById('userNameInput');
     const titleName = document.getElementById('titleName');
